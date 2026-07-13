@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyPulse — Live Weather</title>
+  <meta name="description" content="SkyPulse is a beautiful, real-time weather app with 7-day forecasts, hourly timelines, and dynamic animated backgrounds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="weather-sunny" id="app-body">
+
+  <!-- Animated background layers -->
+  <div class="bg-layer" id="bg-layer"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-icon">🌤</span>
+      <span class="brand-name">SkyPulse</span>
+    </div>
+    <div class="header-controls">
+      <button class="unit-toggle" id="unit-toggle" title="Toggle temperature unit">
+        <span id="unit-label">°C</span>
+      </button>
+      <button class="locate-btn" id="locate-btn" title="Use my location">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="10" stroke-dasharray="4 2"/></svg>
+        My Location
+      </button>
+    </div>
+  </header>
+
+  <!-- Search Section -->
+  <section class="search-section">
+    <div class="search-wrapper" id="search-wrapper">
+      <div class="search-box">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input
+          type="text"
+          id="city-input"
+          placeholder="Search city, e.g. Mumbai, Paris, New York…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="clear-btn" id="clear-btn" aria-label="Clear search">✕</button>
+      </div>
+      <ul class="suggestions" id="suggestions" role="listbox"></ul>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcome-screen">
+      <div class="welcome-icon">🌍</div>
+      <h1 class="welcome-title">Real-time weather, beautifully presented</h1>
+      <p class="welcome-sub">Search for a city above or tap <strong>My Location</strong> to get started.</p>
+      <div class="welcome-features">
+        <div class="feat">🌡️ Live Temperature</div>
+        <div class="feat">📅 7-Day Forecast</div>
+        <div class="feat">⏰ Hourly Timeline</div>
+        <div class="feat">💨 Wind &amp; Humidity</div>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div class="skeleton-screen hidden" id="skeleton-screen">
+      <div class="skel skel-hero"></div>
+      <div class="skel-row">
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+      </div>
+      <div class="skel skel-section"></div>
+      <div class="skel skel-section"></div>
+    </div>
+
+    <!-- Weather Dashboard -->
+    <div class="weather-dashboard hidden" id="weather-dashboard">
+
+      <!-- Hero Card -->
+      <div class="hero-card glass-card">
+        <div class="hero-left">
+          <div class="location-info">
+            <h1 class="city-name" id="city-name">—</h1>
+            <p class="country-name" id="country-name">—</p>
+            <p class="last-updated" id="last-updated"></p>
+          </div>
+          <div class="current-temp-row">
+            <div class="weather-icon-main" id="weather-icon-main">🌤</div>
+            <div class="temp-block">
+              <span class="current-temp" id="current-temp">—</span>
+              <span class="temp-unit-big">°</span>
+            </div>
+          </div>
+          <p class="condition-text" id="condition-text">—</p>
+          <div class="feels-like-row">
+            <span>Feels like <strong id="feels-like">—</strong></span>
+            <span class="hi-lo">
+              <span class="hi">↑<strong id="temp-max">—</strong></span>
+              <span class="lo">↓<strong id="temp-min">—</strong></span>
+            </span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="sun-times">
+            <div class="sun-item">
+              <span class="sun-emoji">🌅</span>
+              <span class="sun-label">Sunrise</span>
+              <span class="sun-time" id="sunrise">—</span>
+            </div>
+            <div class="sun-divider"></div>
+            <div class="sun-item">
+              <span class="sun-emoji">🌇</span>
+              <span class="sun-label">Sunset</span>
+              <span class="sun-time" id="sunset">—</span>
+            </div>
+          </div>
+          <div class="aqi-badge" id="aqi-badge">
+            <span class="aqi-label">UV Index</span>
+            <span class="aqi-value" id="uv-index">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card glass-card">
+          <div class="stat-icon">💧</div>
+          <div class="stat-info">
+            <span class="stat-label">Humidity</span>
+            <span class="stat-value" id="humidity">—</span>
+          </div>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="humidity-bar"></div></div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">💨</div>
+          <div class="stat-info">
+            <span class="stat-label">Wind Speed</span>
+            <span class="stat-value" id="wind-speed">—</span>
+          </div>
+          <div class="stat-extra" id="wind-dir">—</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">👁</div>
+          <div class="stat-info">
+            <span class="stat-label">Visibility</span>
+            <span class="stat-value" id="visibility">—</span>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🌡</div>
+          <div class="stat-info">
+            <span class="stat-label">Pressure</span>
+            <span class="stat-value" id="pressure">—</span>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🌧</div>
+          <div class="stat-info">
+            <span class="stat-label">Precipitation</span>
+            <span class="stat-value" id="precipitation">—</span>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">☁</div>
+          <div class="stat-info">
+            <span class="stat-label">Cloud Cover</span>
+            <span class="stat-value" id="cloud-cover">—</span>
+          </div>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="cloud-bar"></div></div>
+        </div>
+      </div>
+
+      <!-- Hourly Forecast -->
+      <div class="section-card glass-card">
+        <h2 class="section-title">⏰ Hourly Forecast</h2>
+        <div class="hourly-scroll" id="hourly-scroll">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- 7-Day Forecast -->
+      <div class="section-card glass-card">
+        <h2 class="section-title">📅 7-Day Forecast</h2>
+        <div class="forecast-list" id="forecast-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Wind Compass -->
+      <div class="section-card glass-card compass-card">
+        <h2 class="section-title">🧭 Wind Compass</h2>
+        <div class="compass-wrap">
+          <div class="compass" id="compass">
+            <div class="compass-rose">N</div>
+            <div class="compass-rose s">S</div>
+            <div class="compass-rose e">E</div>
+            <div class="compass-rose w">W</div>
+            <div class="compass-needle" id="compass-needle"></div>
+            <div class="compass-center"></div>
+          </div>
+          <div class="compass-info">
+            <p class="compass-deg" id="compass-deg">0°</p>
+            <p class="compass-dir-label" id="compass-dir-label">N</p>
+            <p class="compass-speed" id="compass-speed">— km/h</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Error Screen -->
+    <div class="error-screen hidden" id="error-screen">
+      <div class="error-icon">😶‍🌫️</div>
+      <h2 class="error-title">Couldn't load weather</h2>
+      <p class="error-msg" id="error-msg">Something went wrong. Please try again.</p>
+      <button class="retry-btn" id="retry-btn">Try Again</button>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Free &amp; Open Weather API</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
